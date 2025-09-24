@@ -1,0 +1,32 @@
+#!/usr/bin/env ruby
+require_relative "../lib/client_manager"
+
+file_path = File.expand_path("../clients.json", __dir__)
+manager = ShiftCare::ClientManager.new(file_path)
+
+command = ARGV.shift
+query = ARGV.shift
+
+case command
+when "search"
+  results = manager.search_by_name(query || "")
+  if results.empty?
+    puts "No clients found for '#{query}'."
+  else
+    results.each { |c| puts "#{c['id']}: #{c['full_name']} (#{c['email']})" }
+  end
+when "duplicates"
+  duplicates = manager.find_duplicates
+  if duplicates.empty?
+    puts "No duplicate emails found."
+  else
+    duplicates.each do |email, clients|
+      puts "Duplicate: #{email}"
+      clients.each { |c| puts "  - #{c['id']}: #{c['full_name']}" }
+    end
+  end
+else
+  puts "Usage:"
+  puts "  ruby bin/shiftcare search <query>"
+  puts "  ruby bin/shiftcare duplicates"
+end
